@@ -2,8 +2,8 @@
 
 A small credit score estimator built with the **Next.js 16 App Router**, **React Server Components** and **Tailwind CSS v4**. It's designed mobile-first, works with the keyboard alone, and is covered by Playwright and axe tests in GitHub Actions.
 
-- **Live demo:** _<add Vercel URL>_
-- **Source:** _<add GitHub URL>_
+- **Live demo:** https://credit-score-demo-psi.vercel.app/
+- **Source:** https://github.com/Vidhi123/credit-score-demo
 
 > Scores come from a simple, transparent model based on the publicly documented FICO factor weights (payment history 35%, utilization 30%, length of history 15%, credit mix 10%, new credit 10%). This is a demo, not a real credit report.
 
@@ -56,20 +56,19 @@ The axe checks run in CI on every push (`tests/a11y.spec.ts`), so a regression f
 
 ## Lighthouse and Core Web Vitals
 
-Measured with Lighthouse 13.6 using its default **mobile** profile (Moto G Power emulation, simulated slow 4G and 4× CPU slowdown) against the production build (`next build && next start`):
+Measured with Lighthouse 13.6 against the **live Vercel deployment**, using Lighthouse's default **mobile** profile (Moto G Power emulation, simulated slow 4G and 4× CPU slowdown). The full reports are in [`lighthouse/`](lighthouse/).
 
-| Page | Performance | Accessibility | Best practices | SEO | LCP | FCP | TBT | CLS | Speed Index |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/` (SSG) | 100 | 100 | 100 | 100 | 0.8 s | 0.8 s | 80 ms | 0 | 0.8 s |
-| `/check?…` (SSR) | 100 | 100 | 100 | 100 | 0.9 s | 0.9 s | 70 ms | 0 | 0.9 s |
-| `/rates` (ISR) | 99 | 100 | 100 | 100 | 0.8 s | 0.8 s | 140 ms | 0 | 0.8 s |
-| `/learn/credit-utilization` (SSG) | 100 | 100 | 100 | 100 | 0.8 s | 0.8 s | 90 ms | 0 | 0.8 s |
+| Page | Performance | Accessibility | Best practices | SEO | LCP | FCP | TBT | CLS | Speed Index | Server response |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` (SSG) | 100 | 100 | 100 | 100 | 0.8 s | 0.8 s | 30 ms | 0 | 1.4 s | 60 ms |
+| `/check?…` (SSR) | 100 | 100 | 100 | 100 | 0.8 s | 0.8 s | 40 ms | 0 | 1.2 s | 50 ms |
+| `/rates` (ISR) | 100 | 100 | 100 | 100 | 0.8 s | 0.8 s | 60 ms | 0 | 0.9 s | 60 ms |
+| `/learn/credit-utilization` (SSG) | 100 | 100 | 100 | 100 | 0.9 s | 0.9 s | 80 ms | 0 | 1.0 s | 60 ms |
 
-All Core Web Vitals are well inside the "good" thresholds (LCP ≤ 2.5 s, CLS ≤ 0.1). TBT is the lab stand-in for INP, and every page is under 200 ms. To reproduce:
+All Core Web Vitals are well inside the "good" thresholds (LCP ≤ 2.5 s, CLS ≤ 0.1). TBT is the lab stand-in for INP, and every page is under 100 ms. The SSR page responds as fast as the static ones because its static shell is served from Vercel's edge cache and only the score is computed per request. To reproduce:
 
 ```bash
-npm run build && npm start
-npx lighthouse http://localhost:3000/ --view
+npx lighthouse https://credit-score-demo-psi.vercel.app/ --view
 ```
 
 ## Tests
